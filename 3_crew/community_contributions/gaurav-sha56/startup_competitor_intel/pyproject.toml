@@ -1,0 +1,29 @@
+[project]
+name = "startup_competitor_intel"
+version = "0.1.0"
+description = "startup_competitor_intel using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools]==1.14.5a2",
+    "litellm>=1.88.0rc1",
+]
+
+[project.scripts]
+startup_competitor_intel = "startup_competitor_intel.main:run"
+run_crew = "startup_competitor_intel.main:run"
+train = "startup_competitor_intel.main:train"
+replay = "startup_competitor_intel.main:replay"
+test = "startup_competitor_intel.main:test"
+run_with_trigger = "startup_competitor_intel.main:run_with_trigger"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
+
+
+[tool.uv]
+prerelease = "allow"

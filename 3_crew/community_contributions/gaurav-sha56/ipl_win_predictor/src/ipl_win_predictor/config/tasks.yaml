@@ -1,0 +1,110 @@
+search_match_info:
+  description: >
+    Search for all relevant information about the IPL match scheduled on {date}.
+    Gather the following details:
+    - Which two teams are playing
+    - Venue and city of the match
+    - Match type (league stage, qualifier, eliminator, final)
+    - Match start time and toss time
+    - Any team news — confirmed playing XI, injury updates, last-minute changes
+    - Weather forecast for the match day at the venue
+
+    Use multiple targeted searches like "IPL match {date}", "IPL schedule {date}",
+    "IPL playing XI {date}", "IPL {date} venue weather".
+  expected_output: >
+    A structured summary containing:
+    - Team 1 and Team 2 names
+    - Venue name and city
+    - Match type and start time
+    - Confirmed or likely playing XI for both teams (if available)
+    - Any injury or availability concerns
+    - Weather forecast at the venue
+  agent: match_info_searcher
+
+analyse_teams:
+  description: >
+    Using the match info provided, perform a deep analysis of both teams
+    playing on {date}. Your analysis must cover:
+
+    1. **Key Players** — Top 3 batters and top 3 bowlers from each team
+       to watch in this match
+    2. **Current Season Form** — How each key player has been performing
+       in IPL {season} so far (runs, wickets, strike rate, economy)
+    3. **Venue Performance** — How key players have historically performed
+       at this specific venue (if data available)
+    4. **Player Weaknesses** — Known technical or tactical weaknesses of
+       key players (e.g., struggles vs short-pitch, weak against spin, etc.)
+    5. **Direct Matchups** — Identify 2-3 exciting player vs player battles
+       (e.g., batter X vs bowler Y) based on head-to-head records
+    6. **Team Weak Links** — Which player in each team is most likely to
+       underperform or be targeted by the opposition
+  expected_output: >
+    A structured team analysis report with clearly labeled sections for
+    both teams. Include player names, stats where available, and specific
+    observations about matchups and weaknesses. Keep it sharp and
+    data-driven — no generic statements.
+  agent: team_analyser
+  context:
+    - search_match_info
+
+analyse_pitch:
+  description: >
+    Analyse the pitch and ground conditions at the venue for the match on {date}.
+    Your analysis must cover:
+
+    1. **Pitch Type** — Is it a batting-friendly, bowling-friendly, or balanced track?
+    2. **Surface Behaviour** — Expected pace, bounce, turn, and how the pitch
+       is likely to change from the first innings to the second
+    3. **Pacers vs Spinners** — Which type of bowling will be more effective
+       at this venue based on historical data?
+    4. **Toss Factor** — Does winning the toss matter significantly at this venue?
+       What do teams typically choose — bat or bowl first?
+    5. **Batting First vs Chasing** — Historical win % for teams batting first
+       vs chasing at this venue in IPL matches
+    6. **Dew Factor** — Is dew likely to affect the second innings? How significantly?
+    7. **Weather Impact** — Will temperature, humidity, or wind affect swing
+       or spin conditions during the match?
+  expected_output: >
+    A concise pitch and conditions report with all 7 points addressed.
+    End with a one-line verdict: "This pitch favours [batters/bowlers/balanced]
+    and teams should prefer to [bat/bowl] first."
+  agent: pitch_analyser
+  context:
+    - search_match_info
+
+predict_winner:
+  description: >
+    Using all the intelligence gathered — match info, team and player analysis,
+    pitch conditions — along with historical head-to-head records between the
+    two teams, produce a confident win prediction for the IPL match on {date}.
+
+    Your prediction process must include:
+
+    1. **Head-to-Head Record** — Overall H2H record between the two teams in IPL,
+       and specifically at this venue
+    2. **Current Season Standing** — Points table position, recent form (last 5
+       matches) for both teams
+    3. **Pitch + Team Combination** — Which team's squad is better suited to
+       the pitch conditions analysed?
+    4. **Key Player Impact** — Which team has the edge in the critical player
+       matchups identified?
+    5. **Win Prediction** — State clearly which team is predicted to win,
+       with a confidence percentage (e.g., 65% favour Team A)
+    6. **Top 3 Reasons** — The three strongest reasons backing the prediction
+    7. **Wildcard Factor** — One unpredictable element that could flip the result
+
+    Once the prediction is finalized, use the PushNotificationTool to send
+    the following to the user:
+    "🏏 IPL MATCH PREDICTION [{date}]
+     Predicted Winner: [Team Name]
+     Confidence: [X]%
+     Top Reason: [One-line reason]"
+  expected_output: >
+    A structured win prediction report covering all 7 points above, followed
+    by a confirmation that the push notification was successfully dispatched
+    to the user.
+  agent: win_predictor
+  context:
+    - search_match_info
+    - analyse_teams
+    - analyse_pitch
